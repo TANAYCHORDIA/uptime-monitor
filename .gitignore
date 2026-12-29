@@ -1,0 +1,5 @@
+.venv/
+monitor.db
+.mypy_cache
+.ruff_cache
+
