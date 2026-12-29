@@ -19,11 +19,12 @@ def check_website(url: str) -> dict[str, Any]:
         "error": None,
     }
     try:
-        response = httpx.get(url, timeout=5)
+        # Follow redirects: users reach the final page, so that's what we should measure
+        response = httpx.get(url, timeout=5, follow_redirects=True)
         status["is_up"] = response.status_code < 400
         status["status_code"] = response.status_code
-    except httpx.HTTPError as exc:
-        status["error"] = str(exc)
+    except Exception as exc:  # noqa: BLE001 - one bad URL must not stop the whole run
+        status["error"] = f"{type(exc).__name__}: {exc}"
     end = time.perf_counter()
     status["latency_ms"] = (end - start) * 1000
     return status
